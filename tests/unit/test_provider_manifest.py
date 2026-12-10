@@ -50,6 +50,15 @@ def test_provider_manifest_evaluate_ok(provider_manifest):
     assert provider_manifest.evaluate() is None
 
 
+def test_provider_manifest_hash_tracks_bundled_release(provider_manifest):
+    provider_manifest.kube_control.get_registry_location.return_value = "rocks.canonical.com"
+    default_release = mock.PropertyMock(return_value="v1.30.0")
+    with mock.patch.object(ProviderManifests, "default_release", default_release):
+        old_hash = provider_manifest.hash()
+        default_release.return_value = "v1.36.0"
+        assert provider_manifest.hash() != old_hash
+
+
 def test_provider_manifest_invalid_certificate(provider_manifest):
     provider_manifest.charm_config.available_data["keystone-ssl-ca"] = "junk"
     assert (
